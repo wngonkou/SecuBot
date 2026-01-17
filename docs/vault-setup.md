@@ -2,6 +2,41 @@
 
 Ce guide détaille l'installation et la configuration de HashiCorp Vault pour gérer les secrets de SecuBot de manière sécurisée.
 
+## ⚠️ Note importante : Architecture hybride (BMAD Exception)
+
+SecuBot utilise une **architecture hybride** pour la gestion des secrets, avec une exception volontaire à la méthodologie BMAD (Backup, Migrate, Adopt, Delete).
+
+### Choix architectural
+
+**Nous avons délibérément choisi de NE PAS supprimer** le système de configuration via fichier `.env`, même après l'adoption de Vault. Voici pourquoi :
+
+#### ✅ Avantages de l'approche hybride
+
+1. **Résilience** : Si Vault est indisponible, l'application continue de fonctionner via le fallback `.env`
+2. **Développement local simplifié** : Les développeurs peuvent travailler sans configurer Vault
+3. **Flexibilité** : Possibilité de désactiver Vault avec `USE_VAULT=false`
+4. **Migration progressive** : Les équipes peuvent adopter Vault à leur rythme
+
+#### Configuration actuelle
+
+```python
+# Ordre de priorité :
+1. Vault (si USE_VAULT=true et Vault accessible)
+2. Fallback automatique sur .env (si Vault indisponible)
+3. .env uniquement (si USE_VAULT=false)
+```
+
+#### Recommandations par environnement
+
+| Environnement | Configuration recommandée | Raison |
+|---------------|---------------------------|--------|
+| **Production** | `USE_VAULT=true` + Vault HA | Sécurité maximale |
+| **Staging** | `USE_VAULT=true` + Vault | Test de la config production |
+| **Développement** | `USE_VAULT=false` OU Vault local | Flexibilité |
+| **CI/CD** | Variables d'environnement du CI | Simplicité |
+
+Cette approche priorise la **disponibilité** et l'**expérience développeur** tout en maintenant la **sécurité** via Vault en production.
+
 ## 📋 Table des matières
 
 - [Prérequis](#prérequis)
