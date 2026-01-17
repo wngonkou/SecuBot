@@ -26,6 +26,7 @@ SecuBot est un assistant d'apprentissage intelligent alimenté par Claude (Anthr
 SecuBot/
 ├── src/
 │   ├── config.py          # Gestion sécurisée de la configuration
+│   ├── vault_manager.py   # Gestionnaire HashiCorp Vault
 │   └── secubot.py         # Agent IA principal
 ├── tests/                 # Tests unitaires (à venir)
 ├── docs/                  # Documentation détaillée
@@ -114,11 +115,69 @@ Qu'est-ce que le principe du moindre privilège ?
 
 Ce projet suit les meilleures pratiques DevSecOps :
 
-- **Gestion des secrets** : Les clés API ne sont jamais versionnées (`.gitignore`)
-- **Variables d'environnement** : Configuration via fichier `.env`
+- **Gestion des secrets avec HashiCorp Vault** : Stockage sécurisé des clés API
+- **Policy restrictive** : Token Vault avec accès lecture seule
+- **Fallback automatique** : Bascule sur variables d'environnement si Vault indisponible
 - **Validation des entrées** : Protection contre les injections
 - **Logging structuré** : Traçabilité des opérations
 - **Rate limiting** : Protection contre les abus d'API
+
+### 🔐 Configuration HashiCorp Vault
+
+SecuBot utilise HashiCorp Vault pour gérer les secrets de manière sécurisée.
+
+#### Installation de Vault (Docker)
+
+```bash
+# Lancer Vault en mode développement
+docker run -d --name vault-dev \
+  --cap-add=IPC_LOCK \
+  -p 8200:8200 \
+  -e 'VAULT_DEV_ROOT_TOKEN_ID=dev-root-token' \
+  -e 'VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200' \
+  hashicorp/vault
+```
+
+#### Configuration des secrets
+
+```bash
+# Variables d'environnement
+export VAULT_ADDR='http://127.0.0.1:8200'
+export VAULT_TOKEN='dev-root-token'
+
+# Créer la policy SecuBot
+vault policy write secubot-policy - <<EOF
+path "secret/data/secubot/*" {
+  capabilities = ["read"]
+}
+path "secret/metadata/secubot/*" {
+  capabilities = ["list"]
+}
+EOF
+
+# Stocker la clé API
+vault kv put secret/secubot/api-keys anthropic_api_key="sk-ant-api03-..."
+
+# Créer un token applicatif
+vault token create -policy="secubot-policy" -ttl=720h -display-name="secubot-app"
+```
+
+#### Configuration du fichier .env
+
+```bash
+# Vault Configuration
+VAULT_ADDR=http://127.0.0.1:8200
+VAULT_TOKEN=hvs.CAESIF...  # Token généré ci-dessus
+USE_VAULT=true
+```
+
+#### Désactiver Vault (optionnel)
+
+Pour utiliser uniquement les variables d'environnement :
+
+```bash
+USE_VAULT=false
+```
 
 ## 🧪 Tests
 

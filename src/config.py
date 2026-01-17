@@ -1,12 +1,15 @@
 """
 Configuration module for SecuBot
 Handles environment variables and application settings securely
+Supports HashiCorp Vault for secrets management
 """
 
 import os
 from typing import Optional
 from dotenv import load_dotenv
 import structlog
+
+from vault_manager import get_secret_or_env, get_vault_manager
 
 # Configure structured logging
 logger = structlog.get_logger()
@@ -16,11 +19,16 @@ load_dotenv()
 
 
 class Config:
-    """Application configuration class"""
+    """Application configuration class with Vault integration"""
 
     def __init__(self):
         """Initialize configuration and validate required settings"""
-        self.anthropic_api_key = self._get_required_env("ANTHROPIC_API_KEY")
+        # Check if Vault is enabled
+        self.use_vault = self._get_env_bool("USE_VAULT", False)
+
+        # Get API key from Vault or environment
+        self.anthropic_api_key = self._get_api_key()
+
         self.debug_mode = self._get_env_bool("DEBUG_MODE", False)
         self.log_level = os.getenv("LOG_LEVEL", "INFO")
 
@@ -33,17 +41,34 @@ class Config:
         self.rate_limit_requests = int(os.getenv("RATE_LIMIT_REQUESTS", "100"))
         self.rate_limit_period = int(os.getenv("RATE_LIMIT_PERIOD", "3600"))
 
-        self._validate_config()
-        logger.info("Configuration loaded successfully", model=self.claude_model)
+        # Vault settings
+        self.vault_addr = os.getenv("VAULT_ADDR", "http://127.0.0.1:8200")
 
-    def _get_required_env(self, key: str) -> str:
-        """Get required environment variable or raise error"""
-        value = os.getenv(key)
-        if not value:
-            error_msg = f"Missing required environment variable: {key}"
+        self._validate_config()
+        self._log_config_source()
+
+    def _get_api_key(self) -> str:
+        """
+        Get API key from Vault (priority) or environment variable (fallback)
+
+        Returns:
+            The Anthropic API key
+
+        Raises:
+            ValueError: If no API key is found
+        """
+        api_key = get_secret_or_env(
+            vault_path="secubot/api-keys",
+            vault_key="anthropic_api_key",
+            env_var="ANTHROPIC_API_KEY"
+        )
+
+        if not api_key:
+            error_msg = "Missing API key: not found in Vault or environment"
             logger.error(error_msg)
             raise ValueError(error_msg)
-        return value
+
+        return api_key
 
     def _get_env_bool(self, key: str, default: bool = False) -> bool:
         """Get boolean environment variable"""
@@ -78,9 +103,33 @@ class Config:
 
         logger.debug("Configuration validation passed")
 
+    def _log_config_source(self):
+        """Log configuration source information"""
+        vault_manager = get_vault_manager()
+        if vault_manager and vault_manager.is_connected():
+            logger.info(
+                "Configuration loaded successfully",
+                model=self.claude_model,
+                secrets_source="vault",
+                vault_addr=self.vault_addr
+            )
+        else:
+            logger.info(
+                "Configuration loaded successfully",
+                model=self.claude_model,
+                secrets_source="environment"
+            )
+
     def get_api_key(self) -> str:
         """Safely return API key (use this instead of direct access)"""
         return self.anthropic_api_key
+
+    def get_vault_status(self) -> dict:
+        """Get Vault connection status"""
+        vault_manager = get_vault_manager()
+        if vault_manager:
+            return vault_manager.health_check()
+        return {"status": "disabled", "use_vault": False}
 
     def __repr__(self) -> str:
         """String representation (hides sensitive data)"""
@@ -88,7 +137,8 @@ class Config:
             f"Config(model={self.claude_model}, "
             f"max_tokens={self.max_tokens}, "
             f"temperature={self.temperature}, "
-            f"debug={self.debug_mode})"
+            f"debug={self.debug_mode}, "
+            f"use_vault={self.use_vault})"
         )
 
 
