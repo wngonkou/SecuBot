@@ -4,13 +4,14 @@ An intelligent agent built with Claude to help learn cybersecurity concepts
 """
 
 import sys
-from typing import List, Dict
+from typing import Dict, List
+
 import anthropic
+import structlog
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.prompt import Prompt
-import structlog
 
 from config import config
 
@@ -94,10 +95,7 @@ Rappel : Tu ne donnes JAMAIS d'instructions pour des activités illégales ou no
         """
         try:
             # Add user message to history
-            self.conversation_history.append({
-                "role": "user",
-                "content": user_message
-            })
+            self.conversation_history.append({"role": "user", "content": user_message})
 
             # Call Claude API
             logger.debug("Sending request to Claude", message_length=len(user_message))
@@ -107,22 +105,21 @@ Rappel : Tu ne donnes JAMAIS d'instructions pour des activités illégales ou no
                 max_tokens=config.max_tokens,
                 temperature=config.temperature,
                 system=self.SYSTEM_PROMPT,
-                messages=self.conversation_history
+                messages=self.conversation_history,
             )
 
             # Extract response text
             assistant_message = response.content[0].text
 
             # Add assistant response to history
-            self.conversation_history.append({
-                "role": "assistant",
-                "content": assistant_message
-            })
+            self.conversation_history.append(
+                {"role": "assistant", "content": assistant_message}
+            )
 
             logger.info(
                 "Received response from Claude",
                 response_length=len(assistant_message),
-                tokens_used=response.usage.input_tokens + response.usage.output_tokens
+                tokens_used=response.usage.input_tokens + response.usage.output_tokens,
             )
 
             return assistant_message
@@ -171,7 +168,9 @@ Je peux vous aider à comprendre :
 
 Posez votre première question ! 👇
 """
-    console.print(Panel(Markdown(welcome_text), border_style="cyan", title="SecuBot v1.0"))
+    console.print(
+        Panel(Markdown(welcome_text), border_style="cyan", title="SecuBot v1.0")
+    )
 
 
 def main():
@@ -195,7 +194,10 @@ def main():
 
                 # Handle commands
                 if user_input.lower() in ["/quit", "/exit"]:
-                    console.print("\n👋 Au revoir ! Bonne continuation dans votre apprentissage !\n", style="bold green")
+                    console.print(
+                        "\n👋 Au revoir ! Bonne continuation dans votre apprentissage !\n",
+                        style="bold green",
+                    )
                     break
 
                 if user_input.lower() == "/help":

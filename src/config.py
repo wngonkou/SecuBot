@@ -6,8 +6,9 @@ Supports HashiCorp Vault for secrets management
 
 import os
 from typing import Optional
-from dotenv import load_dotenv
+
 import structlog
+from dotenv import load_dotenv
 
 from vault_manager import get_secret_or_env, get_vault_manager
 
@@ -60,7 +61,7 @@ class Config:
         api_key = get_secret_or_env(
             vault_path="secubot/api-keys",
             vault_key="anthropic_api_key",
-            env_var="ANTHROPIC_API_KEY"
+            env_var="ANTHROPIC_API_KEY",
         )
 
         if not api_key:
@@ -85,13 +86,13 @@ class Config:
         valid_models = [
             "claude-sonnet-4-20250514",
             "claude-opus-4-20250514",
-            "claude-haiku-4-20250514"
+            "claude-haiku-4-20250514",
         ]
         if self.claude_model not in valid_models:
             logger.warning(
                 "Unrecognized model name",
                 model=self.claude_model,
-                valid_models=valid_models
+                valid_models=valid_models,
             )
 
         # Validate numeric ranges
@@ -111,13 +112,13 @@ class Config:
                 "Configuration loaded successfully",
                 model=self.claude_model,
                 secrets_source="vault",
-                vault_addr=self.vault_addr
+                vault_addr=self.vault_addr,
             )
         else:
             logger.info(
                 "Configuration loaded successfully",
                 model=self.claude_model,
-                secrets_source="environment"
+                secrets_source="environment",
             )
 
     def get_api_key(self) -> str:

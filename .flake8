@@ -1,0 +1,43 @@
+# Flake8 configuration file for SecuBot
+# Documentation: https://flake8.pycqa.org/en/latest/user/configuration.html
+
+[flake8]
+# Maximum line length (compatible with Black default)
+max-line-length = 88
+
+# Exclude paths from linting
+exclude =
+    .git,
+    __pycache__,
+    venv,
+    .venv,
+    build,
+    dist,
+    *.egg-info,
+    .tox,
+    .eggs,
+    docs
+
+# Error codes to ignore
+# E203: Whitespace before ':' (conflicts with Black)
+# W503: Line break before binary operator (deprecated)
+# E501: Line too long (handled by max-line-length)
+# D200: One-line docstring should fit on one line
+# D205: 1 blank line required between summary and description
+# D400: First line should end with a period
+# D401: First line should be in imperative mood
+# F401: Imported but unused (handled by isort/autoflake)
+ignore = E203, W503, E501, E402, D200, D205, D400, D401, F401, SIM117
+
+# Maximum complexity
+# McCabe complexity threshold
+max-complexity = 15
+
+# Count errors and warnings
+count = True
+
+# Show source code for errors
+show-source = True
+
+# Print total number of errors
+statistics = True

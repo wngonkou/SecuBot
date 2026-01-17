@@ -3,6 +3,12 @@
 [![Python Version](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Tests](https://github.com/wngonkou/SecuBot/workflows/Tests/badge.svg)](https://github.com/wngonkou/SecuBot/actions)
+[![CI/CD](https://github.com/wngonkou/SecuBot/workflows/CI%2FCD%20Pipeline/badge.svg)](https://github.com/wngonkou/SecuBot/actions)
+[![Security Scan](https://github.com/wngonkou/SecuBot/workflows/Security%20-%20Secret%20Scan/badge.svg)](https://github.com/wngonkou/SecuBot/actions)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
+[![Vault](https://img.shields.io/badge/HashiCorp-Vault-7B42BC?logo=vault)](https://www.vaultproject.io/)
+[![Anthropic](https://img.shields.io/badge/Powered%20by-Claude-orange)](https://www.anthropic.com/)
 
 SecuBot est un assistant d'apprentissage intelligent alimenté par Claude (Anthropic) conçu pour aider les étudiants et professionnels à maîtriser les concepts de cybersécurité de manière interactive et pédagogique.
 
@@ -47,33 +53,39 @@ SecuBot/
 ### Étapes d'installation
 
 1. **Cloner le repository**
+
    ```bash
    git clone https://github.com/wngonkou/SecuBot.git
    cd SecuBot
    ```
 
 2. **Créer un environnement virtuel**
+
    ```bash
    python3 -m venv venv
    source venv/bin/activate  # Sur Windows: venv\Scripts\activate
    ```
 
 3. **Installer les dépendances**
+
    ```bash
    pip install -r requirements.txt
    ```
 
 4. **Configurer les variables d'environnement**
+
    ```bash
    cp .env.example .env
    ```
 
    Éditez `.env` et ajoutez votre clé API :
+
    ```
    ANTHROPIC_API_KEY=sk-ant-api03-votre-clé-ici
    ```
 
 5. **Lancer SecuBot**
+
    ```bash
    python src/secubot.py
    ```
@@ -243,6 +255,7 @@ Ce projet est sous licence MIT - voir le fichier [LICENSE](LICENSE) pour plus de
 ## 📞 Contact & Support
 
 Pour toute question ou suggestion :
+
 - Ouvrez une [issue](https://github.com/wngonkou/SecuBot/issues)
 - Contactez-moi sur [LinkedIn](https://linkedin.com/in/william-ngonkou-cybersecurite-grc)
 

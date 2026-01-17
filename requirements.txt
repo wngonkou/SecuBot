@@ -12,11 +12,3 @@ structlog==24.1.0
 # Security
 cryptography==43.0.3
 hvac==2.3.0
-
-# Development dependencies (optional)
-pytest==8.3.4
-pytest-cov==6.0.0
-black==24.10.0
-flake8==7.1.1
-mypy==1.13.0
-bandit==1.8.0

@@ -83,6 +83,7 @@ docker ps | grep vault-dev
 ```
 
 Sortie attendue:
+
 ```
 CONTAINER ID   IMAGE              COMMAND                  STATUS          PORTS
 abc123def456   hashicorp/vault    "docker-entrypoint.s…"   Up 2 minutes    0.0.0.0:8200->8200/tcp
@@ -137,6 +138,7 @@ vault status
 ```
 
 Sortie attendue:
+
 ```
 Key             Value
 ---             -----
@@ -195,6 +197,7 @@ vault kv get secret/secubot/api-keys
 ```
 
 Sortie attendue:
+
 ```
 ========== Data ==========
 Key                  Value
@@ -214,6 +217,7 @@ vault token create \
 ```
 
 Sortie:
+
 ```
 Key                  Value
 ---                  -----
@@ -260,6 +264,7 @@ python -c "from config import config; print(config.get_vault_status())"
 ```
 
 Sortie attendue:
+
 ```python
 {
   'status': 'healthy',
@@ -336,6 +341,7 @@ vault kv destroy -versions=1,2 secret/secubot/api-keys
    - Le root token ne doit être utilisé que pour la configuration initiale
 
 2. **Rotation des tokens**
+
    ```bash
    # Créer un nouveau token avant expiration
    vault token create -policy="secubot-policy" -ttl=720h
@@ -345,11 +351,13 @@ vault kv destroy -versions=1,2 secret/secubot/api-keys
    ```
 
 3. **Audit logging** (production)
+
    ```bash
    vault audit enable file file_path=/var/log/vault_audit.log
    ```
 
 4. **Backup des secrets** (production)
+
    ```bash
    vault operator raft snapshot save backup.snap
    ```
@@ -381,6 +389,7 @@ docker logs vault-dev
 ```
 
 **Solution**: Relancer le container
+
 ```bash
 docker start vault-dev
 ```
@@ -402,6 +411,7 @@ vault policy read secubot-policy
 Le token a probablement expiré.
 
 **Solution**:
+
 ```bash
 # Utiliser le root token
 export VAULT_TOKEN='dev-root-token'
@@ -425,6 +435,7 @@ vault kv get secret/secubot/api-keys
 Le mode dev utilise un stockage en mémoire (`inmem`). Toutes les données sont perdues au redémarrage du container.
 
 **Solution pour développement persistant**:
+
 ```bash
 # Utiliser un volume Docker
 docker run -d --name vault-dev \

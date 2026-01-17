@@ -1,0 +1,15 @@
+# Bandit configuration file for SecuBot security scanning
+# Documentation: https://bandit.readthedocs.io/
+
+exclude_dirs:
+  - /venv/
+  - /tests/
+  - /.git/
+  - /docs/
+  - /__pycache__/
+
+skips: []
+
+tests: []
+
+recursive: true

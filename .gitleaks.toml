@@ -1,0 +1,252 @@
+# Gitleaks configuration for SecuBot
+# Documentation: https://github.com/gitleaks/gitleaks
+
+title = "SecuBot Gitleaks Configuration"
+
+# Règles de détection de secrets
+[[rules]]
+id = "anthropic-api-key"
+description = "Anthropic API Key"
+regex = '''sk-ant-[a-zA-Z0-9-]{20,100}'''
+tags = ["key", "anthropic", "api"]
+severity = "critical"
+
+[[rules]]
+id = "vault-token"
+description = "HashiCorp Vault Token"
+regex = '''hvs\.[a-zA-Z0-9_-]{24,}'''
+tags = ["vault", "token", "hashicorp"]
+severity = "high"
+
+[[rules]]
+id = "vault-root-token"
+description = "HashiCorp Vault Root Token (dev mode)"
+regex = '''(root|dev-root-token)'''
+tags = ["vault", "token", "root"]
+severity = "high"
+[rules.allowlist]
+paths = [
+    '''docs/.*\.md$''',
+    '''\.env\.example$''',
+]
+
+[[rules]]
+id = "aws-access-key"
+description = "AWS Access Key ID"
+regex = '''AKIA[0-9A-Z]{16}'''
+tags = ["aws", "key"]
+severity = "critical"
+
+[[rules]]
+id = "aws-secret-key"
+description = "AWS Secret Access Key"
+regex = '''(?i)aws(.{0,20})?['\"][0-9a-zA-Z\/+]{40}['\"]'''
+tags = ["aws", "secret"]
+severity = "critical"
+
+[[rules]]
+id = "github-pat"
+description = "GitHub Personal Access Token"
+regex = '''ghp_[0-9a-zA-Z]{36}'''
+tags = ["github", "token"]
+severity = "high"
+
+[[rules]]
+id = "github-oauth"
+description = "GitHub OAuth Access Token"
+regex = '''gho_[0-9a-zA-Z]{36}'''
+tags = ["github", "oauth"]
+severity = "high"
+
+[[rules]]
+id = "github-app-token"
+description = "GitHub App Token"
+regex = '''(ghu|ghs)_[0-9a-zA-Z]{36}'''
+tags = ["github", "token"]
+severity = "high"
+
+[[rules]]
+id = "google-api-key"
+description = "Google API Key"
+regex = '''AIza[0-9A-Za-z\\-_]{35}'''
+tags = ["google", "api", "key"]
+severity = "high"
+
+[[rules]]
+id = "google-oauth"
+description = "Google OAuth Access Token"
+regex = '''ya29\.[0-9A-Za-z\-_]+'''
+tags = ["google", "oauth"]
+severity = "high"
+
+[[rules]]
+id = "slack-token"
+description = "Slack Token"
+regex = '''xox[pboa]-[0-9]{12}-[0-9]{12}-[0-9a-zA-Z]{24,}'''
+tags = ["slack", "token"]
+severity = "high"
+
+[[rules]]
+id = "slack-webhook"
+description = "Slack Webhook URL"
+regex = '''https://hooks\.slack\.com/services/T[a-zA-Z0-9_]+/B[a-zA-Z0-9_]+/[a-zA-Z0-9_]+'''
+tags = ["slack", "webhook"]
+severity = "medium"
+
+[[rules]]
+id = "private-key"
+description = "Private Key (RSA, DSA, EC, OpenSSH)"
+regex = '''-----BEGIN (RSA|DSA|EC|OPENSSH) PRIVATE KEY-----'''
+tags = ["key", "private"]
+severity = "critical"
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API Key"
+regex = '''(?i)(api[_-]?key|apikey|api[_-]?secret)['\"\s:=]+[a-zA-Z0-9_\-]{32,}'''
+tags = ["api", "key"]
+severity = "medium"
+
+[[rules]]
+id = "password-in-url"
+description = "Password in URL"
+regex = '''[a-zA-Z]{3,10}://[^/\s:@]{3,20}:[^/\s:@]{3,20}@.{1,100}'''
+tags = ["password", "url"]
+severity = "high"
+
+[[rules]]
+id = "hardcoded-password"
+description = "Hardcoded Password"
+regex = '''(?i)(password|passwd|pwd)\s*=\s*['\"][^'\"]{8,}['\"]'''
+tags = ["password"]
+severity = "medium"
+[rules.allowlist]
+paths = [
+    '''tests/.*\.py$''',
+    '''\.env\.example$''',
+]
+
+[[rules]]
+id = "jwt-token"
+description = "JSON Web Token (JWT)"
+regex = '''eyJ[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.?[A-Za-z0-9-_.+/=]*'''
+tags = ["jwt", "token"]
+severity = "high"
+[rules.allowlist]
+paths = [
+    '''tests/.*\.py$''',
+]
+
+[[rules]]
+id = "database-connection-string"
+description = "Database Connection String"
+regex = '''(?i)(mongodb(\+srv)?|mysql|postgresql|postgres|redis):\/\/[^\s]+'''
+tags = ["database", "connection"]
+severity = "high"
+
+[[rules]]
+id = "docker-config"
+description = "Docker Config/Auth"
+regex = '''(?i)docker(cfg|config|auth)['\"\s:=]+[a-zA-Z0-9_\-\/+=]{20,}'''
+tags = ["docker", "config"]
+severity = "medium"
+
+[[rules]]
+id = "npm-token"
+description = "NPM Access Token"
+regex = '''npm_[a-zA-Z0-9]{36}'''
+tags = ["npm", "token"]
+severity = "high"
+
+[[rules]]
+id = "pypi-token"
+description = "PyPI API Token"
+regex = '''pypi-[a-zA-Z0-9_-]{32,}'''
+tags = ["pypi", "token"]
+severity = "high"
+
+# Allowlist globale - Fichiers/dossiers à ignorer
+[allowlist]
+description = "Global allowlist"
+paths = [
+    # Documentation
+    '''README\.md$''',
+    '''CHANGELOG\.md$''',
+    '''LICENSE$''',
+    '''docs/.*\.md$''',
+
+    # Fichiers d'exemple
+    '''\.env\.example$''',
+    '''\.example$''',
+    '''\.sample$''',
+    '''example\..*$''',
+
+    # Fichiers de configuration
+    '''\.gitleaks\.toml$''',
+    '''\.pre-commit-config\.yaml$''',
+    '''pyproject\.toml$''',
+
+    # Tests
+    '''tests/.*test.*\.py$''',
+    '''tests/conftest\.py$''',
+    '''.*/fixtures/.*$''',
+    '''.*/mocks/.*$''',
+
+    # Dossiers à ignorer complètement
+    '''\.git/''',
+    '''venv/''',
+    '''\.venv/''',
+    '''node_modules/''',
+    '''dist/''',
+    '''build/''',
+    '''\.egg-info/''',
+    '''__pycache__/''',
+    '''\.pytest_cache/''',
+    '''htmlcov/''',
+    '''\.coverage$''',
+
+    # Fichiers binaires
+    '''.*\.jpg$''',
+    '''.*\.png$''',
+    '''.*\.gif$''',
+    '''.*\.pdf$''',
+    '''.*\.ico$''',
+    '''.*\.woff$''',
+    '''.*\.woff2$''',
+    '''.*\.ttf$''',
+]
+
+# Regexes à ignorer globalement
+regexes = [
+    # Tokens de test/exemple
+    '''sk-ant-test-key-[0-9]+''',
+    '''sk-ant-example''',
+    '''your-api-key-here''',
+    '''your-token-here''',
+    '''replace-me''',
+    '''changeme''',
+    '''xxxxxxxx''',
+
+    # Checksums et hashes (pas des secrets)
+    '''[a-f0-9]{32}''',  # MD5
+    '''[a-f0-9]{40}''',  # SHA1
+    '''[a-f0-9]{64}''',  # SHA256
+
+    # Version hashes de pip
+    '''--hash=sha256:[a-f0-9]{64}''',
+]
+
+# Commits à ignorer (par SHA)
+commits = []
+
+# Stopwords - mots qui indiquent probablement un faux positif
+stopwords = [
+    "example",
+    "test",
+    "mock",
+    "fake",
+    "dummy",
+    "sample",
+    "placeholder",
+    "template",
+]

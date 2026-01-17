@@ -73,3 +73,11 @@ secrets/
 *.key
 *.pem
 credentials.json
+
+# Logs et fichiers temporaires
+wget-log
+*.log
+
+# Coverage
+coverage.xml
+htmlcov/

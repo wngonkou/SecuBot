@@ -1,0 +1,182 @@
+# Pre-commit hooks configuration for SecuBot
+# Documentation: https://pre-commit.com/
+
+# Installation:
+#   pip install pre-commit
+#   pre-commit install
+
+# Utilisation:
+#   pre-commit run --all-files  # Exécuter tous les hooks
+#   pre-commit run <hook-id>    # Exécuter un hook spécifique
+#   git commit                  # Les hooks s'exécutent automatiquement
+
+repos:
+  # Hooks généraux (trailing whitespace, EOF, YAML, etc.)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        name: Trim Trailing Whitespace
+        exclude: ^\.secrets\.baseline$
+
+      - id: end-of-file-fixer
+        name: Fix End of Files
+        exclude: ^\.secrets\.baseline$
+
+      - id: check-yaml
+        name: Check YAML Syntax
+        args: []
+        exclude: ^\.secrets\.baseline$
+
+      - id: check-toml
+        name: Check TOML Syntax
+
+      - id: check-json
+        name: Check JSON Syntax
+        exclude: ^\.secrets\.baseline$
+
+      - id: check-added-large-files
+        name: Check for Large Files
+        args: ['--maxkb=500']
+
+      - id: check-merge-conflict
+        name: Check for Merge Conflicts
+
+      - id: check-case-conflict
+        name: Check for Case Conflicts
+
+      - id: detect-private-key
+        name: Detect Private Keys
+
+      - id: mixed-line-ending
+        name: Fix Mixed Line Endings
+        args: ['--fix=lf']
+
+      - id: check-executables-have-shebangs
+        name: Check Executables Have Shebangs
+
+      - id: check-shebang-scripts-are-executable
+        name: Check Shebang Scripts Are Executable
+
+  # Black - Formatage du code Python
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        name: Black Code Formatter
+        language_version: python3
+        args: ['--config=pyproject.toml']
+
+  # isort - Tri des imports
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        name: isort Import Sorting
+        args: ['--profile', 'black', '--settings-path=pyproject.toml']
+
+  # Flake8 - Linting Python
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+        name: Flake8 Linting
+        args: ['--config=.flake8']
+        additional_dependencies: [
+          'flake8-docstrings',
+          'flake8-bugbear',
+          'flake8-comprehensions',
+          'flake8-simplify'
+        ]
+
+  # Bandit - Analyse de sécurité Python
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.8.0
+    hooks:
+      - id: bandit
+        name: Bandit Security Scan
+        args: ['-c', '.bandit', '-r', 'src/']
+        pass_filenames: false
+
+  # MyPy - Vérification des types (optionnel, non-bloquant)
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.13.0
+    hooks:
+      - id: mypy
+        name: MyPy Type Checking
+        args: ['--config-file=pyproject.toml']
+        additional_dependencies: [
+          'types-requests',
+          'types-PyYAML',
+          'structlog'
+        ]
+        # Non-bloquant - peut échouer sans bloquer le commit
+        verbose: true
+        # stages: [manual]  # Décommenter pour désactiver par défaut
+
+  # detect-secrets - Détection de secrets
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        name: Detect Secrets
+        args: ['--baseline', '.secrets.baseline']
+        exclude: |
+          (?x)^(
+              \.secrets\.baseline|
+              \.env\.example|
+              tests/.*|
+              docs/.*\.md
+          )$
+
+  # Gitleaks - Scan de secrets (optionnel, peut être lourd)
+  # Décommenter pour activer
+  # - repo: https://github.com/gitleaks/gitleaks
+  #   rev: v8.18.2
+  #   hooks:
+  #     - id: gitleaks
+  #       name: Gitleaks Secret Scan
+  #       args: ['--config=.gitleaks.toml']
+
+  # Markdown linting
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.42.0
+    hooks:
+      - id: markdownlint
+        name: Markdown Linting
+        args: ['--fix', '--config', '.markdownlint.json']
+        exclude: ^CHANGELOG\.md$
+
+  # Vérification des requirements.txt
+  - repo: https://github.com/Lucas-C/pre-commit-hooks-safety
+    rev: v1.3.3
+    hooks:
+      - id: python-safety-dependencies-check
+        name: Safety Dependency Check
+        files: requirements.*\.txt$
+
+  # Vérification de la structure des commits (conventionnel)
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.6.0
+    hooks:
+      - id: conventional-pre-commit
+        name: Conventional Commit Format
+        stages: [commit-msg]
+        args: ['--strict']
+        # Types acceptés: feat, fix, docs, style, refactor, test, chore, ci, perf, build
+
+# Configuration CI (skip dans certains cas)
+ci:
+  autofix_commit_msg: |
+    [pre-commit.ci] auto fixes from pre-commit.com hooks
+
+    for more information, see https://pre-commit.ci
+  autofix_prs: true
+  autoupdate_branch: ''
+  autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
+  autoupdate_schedule: weekly
+  skip: [
+    # Skip heavy checks in CI
+    python-safety-dependencies-check,
+  ]
+  submodules: false

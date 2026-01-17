@@ -1,0 +1,23 @@
+# Development and testing dependencies
+# Install with: pip install -r requirements-dev.txt
+
+# Include production dependencies
+-r requirements.txt
+
+# Testing
+pytest==8.3.4
+pytest-cov==6.0.0
+pytest-mock==3.14.0
+
+# Code quality and linting
+black==24.10.0
+flake8==7.1.1
+mypy==1.13.0
+isort==5.13.2
+
+# Security scanning
+bandit==1.8.0
+safety==3.2.11
+
+# Pre-commit hooks
+pre-commit==4.0.1

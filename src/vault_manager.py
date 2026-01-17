@@ -3,10 +3,11 @@ Vault Manager - Gestion sécurisée des secrets avec HashiCorp Vault
 """
 
 import os
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
+
 import hvac
-from hvac.exceptions import VaultError
 import structlog
+from hvac.exceptions import VaultError
 
 logger = structlog.get_logger()
 
@@ -23,7 +24,7 @@ class VaultManager:
         self,
         vault_addr: Optional[str] = None,
         vault_token: Optional[str] = None,
-        mount_point: str = "secret"
+        mount_point: str = "secret",
     ):
         """
         Initialise le gestionnaire Vault
@@ -50,17 +51,11 @@ class VaultManager:
             True si la connexion est établie, False sinon
         """
         try:
-            self.client = hvac.Client(
-                url=self.vault_addr,
-                token=self.vault_token
-            )
+            self.client = hvac.Client(url=self.vault_addr, token=self.vault_token)
 
             if self.client.is_authenticated():
                 self._connected = True
-                logger.info(
-                    "Connexion Vault établie",
-                    vault_addr=self.vault_addr
-                )
+                logger.info("Connexion Vault établie", vault_addr=self.vault_addr)
                 return True
             else:
                 logger.warning("Token Vault invalide ou expiré")
@@ -81,9 +76,7 @@ class VaultManager:
         return self._connected and self.client is not None
 
     def get_secret(
-        self,
-        path: str,
-        key: Optional[str] = None
+        self, path: str, key: Optional[str] = None
     ) -> Optional[Dict[str, Any] | str]:
         """
         Récupère un secret depuis Vault
@@ -103,8 +96,7 @@ class VaultManager:
         try:
             # Lecture du secret KV v2
             response = self.client.secrets.kv.v2.read_secret_version(
-                path=path,
-                mount_point=self.mount_point
+                path=path, mount_point=self.mount_point
             )
 
             if response and "data" in response and "data" in response["data"]:
@@ -149,7 +141,7 @@ class VaultManager:
             return {
                 "status": "disconnected",
                 "vault_addr": self.vault_addr,
-                "authenticated": False
+                "authenticated": False,
             }
 
         try:
@@ -160,14 +152,14 @@ class VaultManager:
                 "authenticated": self.client.is_authenticated(),
                 "initialized": health.get("initialized", False),
                 "sealed": health.get("sealed", True),
-                "version": health.get("version", "unknown")
+                "version": health.get("version", "unknown"),
             }
         except Exception as e:
             return {
                 "status": "error",
                 "vault_addr": self.vault_addr,
                 "authenticated": False,
-                "error": str(e)
+                "error": str(e),
             }
 
 
@@ -197,10 +189,7 @@ def get_vault_manager() -> Optional[VaultManager]:
 
 
 def get_secret_or_env(
-    vault_path: str,
-    vault_key: str,
-    env_var: str,
-    default: Optional[str] = None
+    vault_path: str, vault_key: str, env_var: str, default: Optional[str] = None
 ) -> Optional[str]:
     """
     Récupère un secret depuis Vault ou fallback sur variable d'environnement
